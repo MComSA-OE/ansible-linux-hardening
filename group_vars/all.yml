@@ -1,0 +1,60 @@
+---
+# =========================================================================
+# Common baseline
+# =========================================================================
+server_timezone: Asia/Jerusalem
+
+base_packages:
+  - curl
+  - vim
+  - htop
+  - git
+  - chrony
+  - unattended-upgrades
+
+# Set to true to run "apt upgrade" (safe mode) on every play
+common_upgrade_packages: false
+
+# Admin accounts: key-based login only, passwordless sudo.
+# Example:
+# admin_users:
+#   - name: shai
+#     ssh_key: "ssh-ed25519 AAAAC3... shai@laptop"
+admin_users: []
+
+# Kernel network hardening, written to /etc/sysctl.d/99-hardening.conf
+sysctl_hardening:
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.all.log_martians: 1
+  net.ipv4.tcp_syncookies: 1
+  net.ipv4.icmp_echo_ignore_broadcasts: 1
+
+# =========================================================================
+# SSH hardening
+# =========================================================================
+ssh_port: 22
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_max_auth_tries: 3
+
+# Restrict SSH logins to these groups. Leave empty to allow all users.
+# Make sure your Ansible user is a member before you set this!
+ssh_allow_groups: []
+
+# =========================================================================
+# Firewall (UFW)
+# =========================================================================
+# SSH is always allowed (rate-limited). Add application ports here.
+firewall_allowed_tcp_ports:
+  - 80
+  - 443
+
+# =========================================================================
+# fail2ban
+# =========================================================================
+fail2ban_bantime: 1h
+fail2ban_findtime: 10m
+fail2ban_maxretry: 5
