@@ -1,0 +1,6 @@
+---
+# On Ubuntu the OpenSSH service unit is called "ssh"
+- name: Restart sshd
+  ansible.builtin.service:
+    name: ssh
+    state: restarted
