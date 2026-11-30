@@ -1,0 +1,34 @@
+---
+# python3-systemd lets fail2ban read SSH logs from the systemd journal
+- name: Install fail2ban
+  ansible.builtin.apt:
+    name:
+      - fail2ban
+      - python3-systemd
+    state: present
+
+- name: Configure fail2ban jails
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible - do not edit by hand
+      [DEFAULT]
+      bantime   = {{ fail2ban_bantime }}
+      findtime  = {{ fail2ban_findtime }}
+      maxretry  = {{ fail2ban_maxretry }}
+      banaction = ufw
+
+      [sshd]
+      enabled = true
+      port    = {{ ssh_port }}
+      backend = systemd
+  notify: Restart fail2ban
+
+- name: Make sure fail2ban is running
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
