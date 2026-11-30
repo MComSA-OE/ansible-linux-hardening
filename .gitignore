@@ -1,0 +1,4 @@
+# Real inventory and secrets stay out of Git
+inventory/hosts.ini
+.vault_pass
+*.retry
